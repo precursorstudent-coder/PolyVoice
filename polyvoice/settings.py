@@ -49,8 +49,4 @@ ZEGO_SERVER_SECRET = os.getenv("ZEGO_SERVER_SECRET", "").strip()
 ZEGO_SERVER = os.getenv("ZEGO_SERVER", "").strip()
 
 ZEGO_TOKEN_MODE = os.getenv("ZEGO_TOKEN_MODE", "production").strip().lower()
-TRANSLATION_MODE = os.getenv("TRANSLATION_MODE", "demo")
-TRANSLATION_API_URL = os.getenv(
-    "TRANSLATION_API_URL",
-    "https://api.mymemory.translated.net/get",
-).strip()
+TRANSLATION_MODE = os.getenv("TRANSLATION_MODE", "local")

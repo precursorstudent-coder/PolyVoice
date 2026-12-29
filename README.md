@@ -7,8 +7,9 @@ A premium SaaS-style Django application for multilingual meetings. Initial langu
 - Create meeting rooms and share invite links.
 - Per-user listening language and translated-voice preference.
 - ZEGO Express Web SDK integration scaffold (room login, local publish, remote stream playback).
-- Django Channels WebSocket room events and ZEGO ASR callback endpoint.
-- Demo caption flow for testing the UI without paid cloud credentials.
+- Browser speech recognition and Django Channels room events.
+- Free, offline English/Hindi translation using Argos Translate models.
+- Browser speech synthesis for translated captions.
 - Server-side token endpoint designed to use ZEGO token04 generator in production.
 
 ## Run on Windows
@@ -20,13 +21,14 @@ A premium SaaS-style Django application for multilingual meetings. Initial langu
 python -m venv venv
 venv\Scripts\activate
 pip install -r requirements.txt
+python manage.py install_translation_models
 python manage.py migrate
 python manage.py createsuperuser
 python manage.py runserver
 ```
 
 4. Open http://127.0.0.1:8000/ and register.
-5. Create a meeting. The demo button tests the transcript panel and browser speech synthesis where available.
+5. Create a meeting. Allow microphone access, choose the speaking and listening languages, and join.
 
 ## ZEGO setup and production Token04
 
@@ -45,6 +47,7 @@ ZEGO_TOKEN_MODE=production
 
 ```powershell
 pip install -r requirements.txt
+python manage.py install_translation_models
 python manage.py migrate
 python manage.py runserver
 ```
@@ -60,11 +63,13 @@ Troubleshooting:
 - `Server Secret must be exactly 32 bytes`: copy the current 32-character ServerSecret from ZEGO Console without quotes or spaces.
 - `ZEGO_TOKEN_MODE must be production`: set the value in `.env` and restart Django.
 
-## Translation and Bhojpuri support — important
+## Translation models and Bhojpuri support
 
-The included callback and room signaling plumbing are integration points, not a claim that live translation is already activated. ZEGO Cloud Realtime ASR must be enabled for your ZEGO project and the selected ASR/translation vendors/models must be enabled and configured. ZEGO's published language list includes Hindi and English; Bhojpuri is not explicitly listed as a dedicated ASR language in the documentation reviewed for this starter. Treat Bhojpuri speech recognition as an experimental/unsupported path until your chosen ASR vendor confirms it. You may be able to use Hindi/dialect recognition or a separate speech provider, but accuracy must be tested with native speakers.
+PolyVoice uses Argos Translate, an open-source offline machine-translation library. Run `python manage.py install_translation_models` once after installing the Python requirements. This downloads the English-to-Hindi and Hindi-to-English models; translation then runs locally without paid credentials or requests to MyMemory. Model files are installed in Argos' application data directory, not in the repository.
 
-The `zego_callback` endpoint accepts ZEGO callback payloads and broadcasts events to room WebSockets. Before production, implement ZEGO callback signature verification, parse the exact callback schema enabled for your project, and add a provider adapter that maps source transcript + target language to translated text. For true per-listener output, generate a translation for each listener's language preference, then generate TTS audio and play it locally while muting the original remote audio. The current starter saves that preference and demonstrates local demo speech; it does not yet perform cloud ASR/translation/TTS or per-listener audio replacement automatically.
+Speech recognition uses the browser Web Speech API and requires a supported browser (Chrome or Edge) and microphone permission. Translated captions are spoken by browser speech synthesis when enabled. Bhojpuri does not have a model in the Argos package index, so Bhojpuri selections currently use Hindi as a fallback and should be treated as approximate, not dedicated Bhojpuri translation or recognition.
+
+The `zego_callback` endpoint remains an integration point for ZEGO ASR events. Verify callback signatures and parse the exact enabled ZEGO schema before using it in production.
 
 ### Suggested production pipeline
 1. ZEGO RTC carries original camera/microphone streams.
