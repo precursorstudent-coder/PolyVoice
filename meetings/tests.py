@@ -2,6 +2,9 @@ import base64
 import json
 import struct
 import unittest
+from io import BytesIO
+from urllib.error import HTTPError
+from unittest.mock import patch
 
 from Crypto.Cipher import AES
 from Crypto.Util.Padding import unpad
@@ -9,7 +12,8 @@ from django.test import SimpleTestCase
 from django.test import override_settings
 
 from .zego_token04 import generate_token04
-from translation.services import translate_text
+from translation.services import TranslationError, translate_text
+from django.core.cache import cache
 
 
 class GenerateToken04Tests(unittest.TestCase):
@@ -34,13 +38,41 @@ class GenerateToken04Tests(unittest.TestCase):
 
 
 class TranslationServiceTests(SimpleTestCase):
+    def setUp(self):
+        cache.clear()
+
     @override_settings(TRANSLATION_API_URL="")
     def test_same_language_does_not_require_provider(self):
         self.assertEqual(translate_text("Namaste", "hi", "hi"), "Namaste")
 
     @override_settings(TRANSLATION_API_URL="")
     def test_different_language_requires_provider_configuration(self):
-        from translation.services import TranslationError
-
         with self.assertRaises(TranslationError):
             translate_text("Hello", "en", "hi")
+
+    @override_settings(TRANSLATION_API_URL="https://api.mymemory.translated.net/get")
+    @patch("translation.services.urlopen")
+    def test_successful_translation_is_cached(self, urlopen):
+        response = BytesIO(b'{"responseData":{"translatedText":"Hola"},"responseStatus":200}')
+        urlopen.return_value = response
+
+        self.assertEqual(translate_text("Hello", "en", "es"), "Hola")
+        self.assertEqual(translate_text("Hello", "en", "es"), "Hola")
+        urlopen.assert_called_once()
+
+    @override_settings(TRANSLATION_API_URL="https://api.mymemory.translated.net/get")
+    @patch("translation.services.urlopen")
+    def test_rate_limit_is_not_retried_and_sets_cooldown(self, urlopen):
+        urlopen.side_effect = HTTPError(
+            "https://api.mymemory.translated.net/get",
+            429,
+            "Too Many Requests",
+            {"Retry-After": "120"},
+            None,
+        )
+
+        with self.assertRaisesRegex(TranslationError, "Retry in about 120 seconds"):
+            translate_text("Hello", "en", "es")
+        with self.assertRaisesRegex(TranslationError, "rate limit reached"):
+            translate_text("Goodbye", "en", "es")
+        urlopen.assert_called_once()
