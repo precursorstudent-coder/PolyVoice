@@ -1,0 +1,1 @@
+document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(b){navigator.clipboard?.writeText(b.dataset.copy);b.textContent='Copied!';setTimeout(()=>b.textContent='Copy invite link',1400)}});

@@ -1,0 +1,45 @@
+from pathlib import Path
+import os
+from dotenv import load_dotenv
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+# Load project-local .env before reading any settings.
+load_dotenv(BASE_DIR / ".env")
+SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "dev-only-change-this-secret-key")
+DEBUG = os.getenv("DJANGO_DEBUG", "1") == "1"
+ALLOWED_HOSTS = [ "127.0.0.1,localhost","*"]
+INSTALLED_APPS = [
+    "daphne",
+    "django.contrib.admin", "django.contrib.auth", "django.contrib.contenttypes",
+    "django.contrib.sessions", "django.contrib.messages", "django.contrib.staticfiles", 
+    "channels", "accounts", "meetings", "translation", 'django_extensions', 
+]
+MIDDLEWARE = [
+    "django.middleware.security.SecurityMiddleware", "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.common.CommonMiddleware", "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware", "django.contrib.messages.middleware.MessageMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
+]
+ROOT_URLCONF = "polyvoice.urls"
+TEMPLATES = [{"BACKEND":"django.template.backends.django.DjangoTemplates","DIRS":[BASE_DIR/"templates"],"APP_DIRS":True,"OPTIONS":{"context_processors":["django.template.context_processors.request","django.contrib.auth.context_processors.auth","django.contrib.messages.context_processors.messages"]}}]
+WSGI_APPLICATION = "polyvoice.wsgi.application"
+ASGI_APPLICATION = "polyvoice.asgi.application"
+DATABASES = {"default": {"ENGINE":"django.db.backends.sqlite3", "NAME":BASE_DIR/"db.sqlite3"}}
+AUTH_PASSWORD_VALIDATORS = []
+LANGUAGE_CODE = "en-us"
+TIME_ZONE = "Asia/Kolkata"
+USE_I18N = True
+USE_TZ = True
+STATIC_URL = "static/"
+STATICFILES_DIRS = [BASE_DIR/"static"]
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+LOGIN_URL = "login"
+LOGIN_REDIRECT_URL = "dashboard"
+LOGOUT_REDIRECT_URL = "login"
+CHANNEL_LAYERS = {"default": {"BACKEND":"channels.layers.InMemoryChannelLayer"}}
+ZEGO_APP_ID = os.getenv("ZEGO_APP_ID", "").strip()
+ZEGO_SERVER_SECRET = os.getenv("ZEGO_SERVER_SECRET", "").strip()
+ZEGO_SERVER = os.getenv("ZEGO_SERVER", "").strip()
+
+ZEGO_TOKEN_MODE = os.getenv("ZEGO_TOKEN_MODE", "production").strip().lower()
+TRANSLATION_MODE = os.getenv("TRANSLATION_MODE", "demo")
