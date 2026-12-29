@@ -5,8 +5,11 @@ import unittest
 
 from Crypto.Cipher import AES
 from Crypto.Util.Padding import unpad
+from django.test import SimpleTestCase
+from django.test import override_settings
 
 from .zego_token04 import generate_token04
+from translation.services import translate_text
 
 
 class GenerateToken04Tests(unittest.TestCase):
@@ -28,3 +31,16 @@ class GenerateToken04Tests(unittest.TestCase):
         payload = json.loads(unpad(cipher.decrypt(encrypted), AES.block_size))
 
         self.assertEqual(payload["expire"], expire_time)
+
+
+class TranslationServiceTests(SimpleTestCase):
+    @override_settings(TRANSLATION_API_URL="")
+    def test_same_language_does_not_require_provider(self):
+        self.assertEqual(translate_text("Namaste", "hi", "hi"), "Namaste")
+
+    @override_settings(TRANSLATION_API_URL="")
+    def test_different_language_requires_provider_configuration(self):
+        from translation.services import TranslationError
+
+        with self.assertRaises(TranslationError):
+            translate_text("Hello", "en", "hi")

@@ -7,7 +7,11 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "dev-only-change-this-secret-key")
 DEBUG = os.getenv("DJANGO_DEBUG", "1") == "1"
-ALLOWED_HOSTS = [ "127.0.0.1,localhost","*"]
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.getenv("DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost").split(",")
+    if host.strip()
+] + ["127.0.0.1", "localhost", "*"]
 INSTALLED_APPS = [
     "daphne",
     "django.contrib.admin", "django.contrib.auth", "django.contrib.contenttypes",
@@ -46,3 +50,7 @@ ZEGO_SERVER = os.getenv("ZEGO_SERVER", "").strip()
 
 ZEGO_TOKEN_MODE = os.getenv("ZEGO_TOKEN_MODE", "production").strip().lower()
 TRANSLATION_MODE = os.getenv("TRANSLATION_MODE", "demo")
+TRANSLATION_API_URL = os.getenv(
+    "TRANSLATION_API_URL",
+    "https://api.mymemory.translated.net/get",
+).strip()
