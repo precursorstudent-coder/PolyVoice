@@ -12,7 +12,7 @@ INSTALLED_APPS = [
     "daphne",
     "django.contrib.admin", "django.contrib.auth", "django.contrib.contenttypes",
     "django.contrib.sessions", "django.contrib.messages", "django.contrib.staticfiles", 
-    "channels", "accounts", "meetings", "translation", 'django_extensions', 
+    "channels", "accounts", "meetings", "translation", 
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware", "django.contrib.sessions.middleware.SessionMiddleware",
